@@ -7,52 +7,220 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## About Laravel
+# 🏥 Gestion Centre de Santé
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 Présentation du projet
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Gestion Centre de Santé** est une application web développée avec le framework Laravel dans le cadre d'un projet réalisé en équipe.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+L'objectif est de concevoir une plateforme permettant de faciliter la gestion et l'organisation des activités d'un centre de santé.
 
-## Learning Laravel
+L'application a pour vocation de centraliser les informations et de simplifier les différentes opérations administratives et médicales.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🎯 Objectifs
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Développer une application web structurée et facile à utiliser.
+- Faciliter la gestion des informations du centre de santé.
+- Centraliser les données dans une base de données.
+- Organiser le travail collaboratif à l'aide de Git et GitHub.
+- Mettre en pratique les concepts du développement web avec Laravel.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 🛠️ Technologies utilisées
 
-## Agentic Development
+| Technologie | Utilisation |
+|---|---|
+| PHP | Langage de programmation côté serveur |
+| Laravel 13 | Framework backend |
+| MySQL | Gestion de la base de données (à configurer) |
+| HTML5 | Structure des pages |
+| CSS3 | Mise en forme |
+| JavaScript | Interactivité |
+| Git | Gestion des versions |
+| GitHub | Collaboration et partage du code |
+| Composer | Gestion des dépendances PHP |
+| Node.js / npm | Gestion des dépendances frontend |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 📂 Structure du projet
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+gestion-centre-sante/
+│
+├── app/                 # Logique principale de l'application
+├── bootstrap/           # Initialisation de Laravel
+├── config/              # Fichiers de configuration
+├── database/            # Migrations et seeders
+├── public/              # Point d'entrée de l'application
+├── resources/           # Vues, CSS et JavaScript
+├── routes/              # Définition des routes
+├── storage/             # Fichiers générés et journaux
+├── tests/               # Tests de l'application
+├── vendor/              # Dépendances PHP
+│
+├── .env.example         # Exemple de configuration
+├── artisan              # Interface de commandes Laravel
+├── composer.json        # Dépendances PHP
+├── package.json         # Dépendances frontend
+└── README.md            # Documentation du projet
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## ⚙️ Installation et configuration
 
-## Contributing
+### 1. Prérequis
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Avant de commencer, assurez-vous d'avoir installé :
 
-## Code of Conduct
+- PHP 8.3 ou supérieur
+- Composer
+- Git
+- Node.js et npm
+- XAMPP (pour MySQL et phpMyAdmin)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Cloner le repository
 
-## Security Vulnerabilities
+Ouvrez un terminal (PowerShell ou terminal VS Code) et exécutez :
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+git clone https://github.com/USERNAME/gestion-centre-sante.git
+```
 
-## License
+Remplacez `USERNAME` par le nom d'utilisateur GitHub du propriétaire du repository.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 3. Accéder au dossier du projet
+
+```bash
+cd gestion-centre-sante
+```
+
+### 4. Installer les dépendances PHP
+
+```bash
+composer install
+```
+
+### 5. Installer les dépendances frontend
+
+```bash
+npm install
+```
+
+### 6. Configurer le fichier d'environnement
+
+Créer une copie du fichier `.env.example` :
+
+**Sur Windows PowerShell :**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Sur Linux / macOS :**
+
+```bash
+cp .env.example .env
+```
+
+### 7. Générer la clé de l'application
+
+```bash
+php artisan key:generate
+```
+
+### 8. Configurer la base de données
+
+Démarrez MySQL depuis XAMPP et créez une base de données nommée :
+
+```text
+gestion_centre_sante
+```
+
+Dans le fichier `.env`, configurez les paramètres suivants :
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=gestion_centre_sante
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Chaque membre doit configurer sa propre base de données locale.
+
+### 9. Exécuter les migrations
+
+```bash
+php artisan migrate
+```
+
+Cette commande permet de créer les tables nécessaires dans la base de données.
+
+### 10. Lancer le projet
+
+Dans un premier terminal :
+
+```bash
+php artisan serve
+```
+
+Dans un deuxième terminal :
+
+```bash
+npm run dev
+```
+
+Ouvrez ensuite votre navigateur à l'adresse :
+
+http://127.0.0.1:8000
+
+## 🤝 Travail collaboratif avec Git
+
+Pour travailler en équipe, chaque membre doit récupérer les dernières modifications avant de commencer :
+
+```bash
+git pull origin main
+```
+
+Après avoir effectué des modifications :
+
+**1. Vérifier les fichiers modifiés**
+
+```bash
+git status
+```
+
+**2. Ajouter les modifications**
+
+```bash
+git add .
+```
+
+**3. Créer un commit**
+
+```bash
+git commit -m "Description des modifications"
+```
+
+**4. Envoyer les modifications sur GitHub**
+
+```bash
+git push origin main
+```
+
+### ⚠️ Règles importantes
+
+- Ne jamais envoyer le fichier `.env` sur GitHub.
+- Toujours exécuter `git pull origin main` avant de commencer à travailler.
+- Utiliser des messages de commit clairs et descriptifs.
+- Ne pas modifier directement le travail d'un autre membre sans coordination.
+- Communiquer avec l'équipe avant de fusionner des modifications importantes.
+
+## 👥 Équipe du projet
+
+Projet réalisé dans le cadre d'un travail universitaire collaboratif.
+
+Chaque membre participe à la conception, au développement et à l'amélioration de l'application.
+
+---
+
+**Gestion Centre de Santé**  
+*Une solution numérique pour faciliter la gestion d'un centre de santé.*
