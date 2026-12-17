@@ -11,81 +11,99 @@
 
 ## 📌 Présentation du projet
 
-**Gestion Centre de Santé** est une application web développée avec le framework Laravel dans le cadre d'un projet réalisé en équipe.
+**Gestion Centre de Santé** est une application Web développée avec Laravel, PHP et MySQL dans le cadre d'un projet universitaire réalisé en équipe.
 
-L'objectif est de concevoir une plateforme permettant de faciliter la gestion et l'organisation des activités d'un centre de santé.
+Elle a pour objectif de faciliter la gestion des activités d'un centre de santé à travers une plateforme sécurisée permettant la gestion des patients, des médecins, des infirmiers, des rendez-vous et des dossiers médicaux.
 
-L'application a pour vocation de centraliser les informations et de simplifier les différentes opérations administratives et médicales.
+L'application prend en charge cinq profils utilisateurs : Visiteur, Patient, Infirmier, Médecin et Administrateur.
 
-## 🎯 Objectifs
+## 🎯 Objectifs du projet
 
-- Développer une application web structurée et facile à utiliser.
-- Faciliter la gestion des informations du centre de santé.
-- Centraliser les données dans une base de données.
-- Organiser le travail collaboratif à l'aide de Git et GitHub.
-- Mettre en pratique les concepts du développement web avec Laravel.
+- Concevoir et gérer une base de données relationnelle.
+- Faciliter la prise et la gestion des rendez-vous.
+- Assurer le suivi des patients et de leurs dossiers médicaux.
+- Mettre en place un système de rôles et de permissions.
+- Développer des tableaux de bord et des statistiques.
+- Garantir la sécurité et la traçabilité des données.
+- Respecter les exigences OWASP ASVS 5.0.
 
 ## 🛠️ Technologies utilisées
 
 | Technologie | Utilisation |
 |---|---|
-| PHP | Langage de programmation côté serveur |
+| PHP | Langage backend |
 | Laravel 13 | Framework backend |
-| MySQL | Gestion de la base de données (à configurer) |
+| MySQL | Base de données |
 | HTML5 | Structure des pages |
-| CSS3 | Mise en forme |
+| CSS3 | Design personnalisé |
 | JavaScript | Interactivité |
 | Git | Gestion des versions |
-| GitHub | Collaboration et partage du code |
+| GitHub | Travail collaboratif |
 | Composer | Gestion des dépendances PHP |
 | Node.js / npm | Gestion des dépendances frontend |
+
+**Important :** Bootstrap, Tailwind CSS et jQuery ne sont pas utilisés. Le CSS et le JavaScript sont développés manuellement conformément au cahier des charges.
 
 ## 📂 Structure du projet
 
 ```text
 gestion-centre-sante/
 │
-├── app/                 # Logique principale de l'application
-├── bootstrap/           # Initialisation de Laravel
-├── config/              # Fichiers de configuration
-├── database/            # Migrations et seeders
-├── public/              # Point d'entrée de l'application
-├── resources/           # Vues, CSS et JavaScript
-├── routes/              # Définition des routes
-├── storage/             # Fichiers générés et journaux
-├── tests/               # Tests de l'application
-├── vendor/              # Dépendances PHP
+├── app/
+│   ├── Models/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   └── Policies/
 │
-├── .env.example         # Exemple de configuration
-├── artisan              # Interface de commandes Laravel
-├── composer.json        # Dépendances PHP
-├── package.json         # Dépendances frontend
-└── README.md            # Documentation du projet
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   ├── seeders/
+│   └── factories/
+│
+├── public/
+├── resources/
+│   ├── views/
+│   ├── css/
+│   └── js/
+│
+├── routes/
+├── storage/
+├── tests/
+│
+├── .env.example
+├── artisan
+├── composer.json
+├── package.json
+└── README.md
 ```
 
-## ⚙️ Installation et configuration
+## ⚙️ Installation du projet
 
 ### 1. Prérequis
 
-Avant de commencer, assurez-vous d'avoir installé :
+Installer les outils suivants :
 
 - PHP 8.3 ou supérieur
 - Composer
-- Git
+- MySQL
+- XAMPP
 - Node.js et npm
-- XAMPP (pour MySQL et phpMyAdmin)
+- Git
 
 ### 2. Cloner le repository
 
-Ouvrez un terminal (PowerShell ou terminal VS Code) et exécutez :
+Ouvrir un terminal et exécuter :
 
 ```bash
 git clone https://github.com/USERNAME/gestion-centre-sante.git
 ```
 
-Remplacez `USERNAME` par le nom d'utilisateur GitHub du propriétaire du repository.
+Remplacer `USERNAME` par le nom d'utilisateur GitHub du propriétaire du projet.
 
-### 3. Accéder au dossier du projet
+### 3. Accéder au dossier
 
 ```bash
 cd gestion-centre-sante
@@ -103,37 +121,43 @@ composer install
 npm install
 ```
 
-### 6. Configurer le fichier d'environnement
+### 6. Créer le fichier .env
 
-Créer une copie du fichier `.env.example` :
-
-**Sur Windows PowerShell :**
+Sous Windows PowerShell :
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-**Sur Linux / macOS :**
+Sous Linux/macOS :
 
 ```bash
 cp .env.example .env
 ```
 
-### 7. Générer la clé de l'application
+### 7. Générer la clé Laravel
 
 ```bash
 php artisan key:generate
 ```
 
-### 8. Configurer la base de données
+### 8. Créer la base de données
 
-Démarrez MySQL depuis XAMPP et créez une base de données nommée :
+Démarrer MySQL depuis XAMPP.
+
+Ouvrir phpMyAdmin :
+
+```text
+http://localhost/phpmyadmin
+```
+
+Créer une base de données nommée :
 
 ```text
 gestion_centre_sante
 ```
 
-Dans le fichier `.env`, configurez les paramètres suivants :
+### 9. Configurer MySQL dans .env
 
 ```env
 DB_CONNECTION=mysql
@@ -144,83 +168,230 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Chaque membre doit configurer sa propre base de données locale.
+Chaque membre doit utiliser sa propre base de données locale.
 
-### 9. Exécuter les migrations
+### 10. Exécuter les migrations
 
 ```bash
 php artisan migrate
 ```
 
-Cette commande permet de créer les tables nécessaires dans la base de données.
+Cette commande crée les tables définies dans les migrations Laravel.
 
-### 10. Lancer le projet
+### 11. Lancer l'application
 
-Dans un premier terminal :
+Terminal 1 :
 
 ```bash
 php artisan serve
 ```
 
-Dans un deuxième terminal :
+Terminal 2 :
 
 ```bash
 npm run dev
 ```
 
-Ouvrez ensuite votre navigateur à l'adresse :
+Accéder à :
 
 http://127.0.0.1:8000
 
-## 🤝 Travail collaboratif avec Git
+---
 
-Pour travailler en équipe, chaque membre doit récupérer les dernières modifications avant de commencer :
+# 🤝 Guide de travail en équipe avec Git et GitHub
+
+Pour éviter les conflits et faciliter la collaboration, tous les membres doivent respecter les étapes suivantes.
+
+## 1. Récupérer les dernières modifications
+
+Avant de commencer à travailler, ouvrir le terminal dans le dossier du projet et exécuter :
 
 ```bash
+git switch main
 git pull origin main
 ```
 
-Après avoir effectué des modifications :
+Cela permet de récupérer la dernière version du projet.
 
-**1. Vérifier les fichiers modifiés**
+## 2. Créer une branche personnelle
+
+Chaque membre doit créer une branche pour sa fonctionnalité.
+
+Exemple :
+
+```bash
+git switch -c feature/gestion-patients
+```
+
+Autres exemples :
+
+```text
+feature/authentification
+feature/gestion-medecins
+feature/gestion-infirmiers
+feature/gestion-rendez-vous
+feature/dossiers-medicaux
+feature/notifications
+feature/dashboard
+```
+
+Ne pas travailler directement sur la branche `main`.
+
+## 3. Travailler sur ses fichiers
+
+Chaque membre développe uniquement les fonctionnalités qui lui sont attribuées.
+
+Exemple :
+
+Un membre chargé de la gestion des patients peut travailler sur :
+
+- `app/Models/Patient.php`
+- `app/Http/Controllers/PatientController.php`
+- `resources/views/patients/`
+- Les migrations relatives aux patients.
+
+Il doit prévenir les autres membres avant de modifier un fichier partagé comme `routes/web.php`.
+
+## 4. Vérifier les modifications
+
+Après avoir terminé un fichier ou une fonctionnalité :
 
 ```bash
 git status
 ```
 
-**2. Ajouter les modifications**
+Pour voir les modifications :
+
+```bash
+git diff
+```
+
+Vérifier le fonctionnement du code avant de l'envoyer.
+
+## 5. Ajouter les fichiers modifiés
 
 ```bash
 git add .
 ```
 
-**3. Créer un commit**
+Ou ajouter uniquement les fichiers concernés :
 
 ```bash
-git commit -m "Description des modifications"
+git add app/Models/Patient.php
 ```
 
-**4. Envoyer les modifications sur GitHub**
+## 6. Créer un commit
+
+Chaque commit doit avoir un message clair qui décrit le travail effectué.
+
+Exemples :
 
 ```bash
-git push origin main
+git commit -m "Create Patient model"
 ```
 
-### ⚠️ Règles importantes
+```bash
+git commit -m "Add patient management controller"
+```
 
-- Ne jamais envoyer le fichier `.env` sur GitHub.
-- Toujours exécuter `git pull origin main` avant de commencer à travailler.
-- Utiliser des messages de commit clairs et descriptifs.
-- Ne pas modifier directement le travail d'un autre membre sans coordination.
-- Communiquer avec l'équipe avant de fusionner des modifications importantes.
+```bash
+git commit -m "Add patient views"
+```
 
-## 👥 Équipe du projet
+## 7. Envoyer les modifications sur GitHub
 
-Projet réalisé dans le cadre d'un travail universitaire collaboratif.
+```bash
+git push -u origin feature/gestion-patients
+```
 
-Chaque membre participe à la conception, au développement et à l'amélioration de l'application.
+Pour les prochains envois sur la même branche :
+
+```bash
+git push
+```
+
+## 8. Créer une Pull Request
+
+Après avoir envoyé les modifications :
+
+1. Ouvrir le repository GitHub.
+2. Accéder à Pull requests.
+3. Cliquer sur New pull request.
+4. Sélectionner la branche personnelle comme source.
+5. Sélectionner `main` comme branche de destination.
+6. Ajouter un titre et une description.
+7. Créer la Pull Request.
+8. Demander une vérification avant la fusion.
+
+Une fois le code vérifié, la Pull Request peut être fusionnée dans `main`.
+
+## 9. Récupérer les modifications des autres membres
+
+Après la fusion d'une Pull Request, chaque membre doit récupérer les nouvelles modifications :
+
+```bash
+git switch main
+git pull origin main
+```
+
+Pour mettre à jour sa branche personnelle avec les dernières modifications de `main` :
+
+```bash
+git switch feature/gestion-patients
+git merge main
+```
+
+En cas de conflits, les résoudre avant de continuer.
 
 ---
 
-**Gestion Centre de Santé**  
-*Une solution numérique pour faciliter la gestion d'un centre de santé.*
+# ⚠️ Règles importantes pour toute l'équipe
+
+1. Ne jamais travailler directement sur `main`.
+2. Toujours récupérer les dernières modifications avant de commencer.
+3. Créer une branche pour chaque fonctionnalité.
+4. Ne jamais envoyer le fichier `.env` sur GitHub.
+5. Ne pas supprimer ou modifier les fichiers d'un autre membre sans coordination.
+6. Prévenir l'équipe avant de modifier un fichier partagé.
+7. Utiliser des commits clairs et descriptifs.
+8. Tester son code avant de créer une Pull Request.
+9. Ne jamais envoyer de vraies données médicales ou personnelles dans le repository.
+10. Les modifications de la base de données doivent être partagées sous forme de migrations Laravel.
+
+## 🗄️ Gestion de la base de données en équipe
+
+Chaque membre possède sa propre base de données locale `gestion_centre_sante`.
+
+Lorsqu'un membre crée une nouvelle table ou modifie la structure de la base de données, il doit créer une migration Laravel :
+
+```bash
+php artisan make:migration create_patients_table
+```
+
+Puis envoyer le fichier de migration sur GitHub.
+
+Les autres membres récupèrent les modifications :
+
+```bash
+git pull origin main
+```
+
+Et exécutent :
+
+```bash
+php artisan migrate
+```
+
+Ainsi, tous les membres conservent une structure de base de données cohérente.
+
+**Important :** Ne partagez jamais vos bases de données locales ou vos fichiers `.env` sur GitHub. Partagez les migrations et les seeders.
+
+## 👥 Équipe du projet
+
+Projet universitaire réalisé en équipe dans le cadre du développement d'une application de gestion d'un centre de santé.
+
+---
+
+**Gestion Centre de Santé**
+
+*Une solution numérique pour une gestion organisée, sécurisée et efficace des activités d'un centre de santé.*
