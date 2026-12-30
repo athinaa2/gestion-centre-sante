@@ -8,3 +8,4 @@ input { border: 1px solid #8795a1; }
 button { border: 0; background: #0b6177; color: #fff; cursor: pointer; }
 input:focus-visible, button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 .error { padding: .7rem; border-radius: .4rem; background: #fdecea; color: #8a1c12; }
+.success { padding: .7rem; border-radius: .4rem; background: #e7f5ea; color: #155724; }

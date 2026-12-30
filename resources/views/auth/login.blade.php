@@ -4,6 +4,10 @@
 @section('content')
     <h1>Connexion</h1>
 
+    @if (session('status'))
+        <p class="success" role="status">{{ session('status') }}</p>
+    @endif
+
     @if ($errors->any())
         <p class="error" role="alert">{{ $errors->first() }}</p>
     @endif
@@ -19,4 +23,6 @@
 
         <button type="submit">Se connecter</button>
     </form>
+
+    <p><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></p>
 @endsection
