@@ -162,7 +162,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Inscription publique désactivée : un compte est créé après validation par l'administrateur (F1.2).
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),
