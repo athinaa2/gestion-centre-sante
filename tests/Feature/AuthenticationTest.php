@@ -50,6 +50,15 @@ class AuthenticationTest extends TestCase
         $this->post('/login', $data)->assertStatus(429);
     }
 
+    public function test_la_derniere_connexion_est_enregistree(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+
+        $this->assertNotNull($user->fresh()->last_login_at);
+    }
+
     public function test_deconnexion(): void
     {
         $this->actingAs(User::factory()->create())->post('/logout')->assertRedirect('/');
@@ -64,5 +73,26 @@ class AuthenticationTest extends TestCase
     public function test_l_inscription_publique_est_fermee(): void
     {
         $this->get('/register')->assertNotFound();
+    }
+
+    public function test_un_compte_desactive_ne_peut_pas_se_connecter(): void
+    {
+        $user = User::factory()->inactive()->create();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
+
+        $this->assertGuest();
+    }
+
+    public function test_les_secrets_2fa_ne_sortent_pas_dans_le_json(): void
+    {
+        $user = User::factory()->create([
+            'two_factor_secret' => 'secret-de-test',
+            'two_factor_recovery_codes' => 'codes-de-test',
+        ]);
+
+        $this->assertArrayNotHasKey('two_factor_secret', $user->toArray());
+        $this->assertArrayNotHasKey('two_factor_recovery_codes', $user->toArray());
     }
 }

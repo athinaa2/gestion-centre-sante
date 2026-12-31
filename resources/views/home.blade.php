@@ -2,7 +2,7 @@
 @section('title', 'Mon espace')
 
 @section('content')
-    <h1>Bonjour {{ auth()->user()->name }}</h1>
+    <h1>Bonjour {{ auth()->user()->first_name }}</h1>
     <p>Vous êtes connecté.</p>
 
     <p><a href="{{ route('password.change') }}">Changer mon mot de passe</a></p>
