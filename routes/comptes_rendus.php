@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompteRenduController;
 use App\Http\Controllers\MesCompteRenduController;
+use App\Http\Controllers\OrdonnanceController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -25,4 +26,10 @@ Route::middleware('auth')->prefix('comptes-rendus')->name('comptes-rendus.')->co
 Route::middleware('auth')->prefix('mes-comptes-rendus')->name('mes-comptes-rendus.')->controller(MesCompteRenduController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/{appointment}', 'show')->whereNumber('appointment')->name('show');
+});
+
+Route::middleware('auth')->controller(OrdonnanceController::class)->group(function () {
+    Route::get('/ordonnances/{appointment}', 'create')->whereNumber('appointment')->name('ordonnances.create');
+    Route::post('/ordonnances/{appointment}', 'store')->whereNumber('appointment')->name('ordonnances.store');
+    Route::get('/mes-ordonnances', 'mine')->name('mes-ordonnances');
 });

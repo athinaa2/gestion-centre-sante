@@ -7,6 +7,7 @@
 </head>
 <body>
     <p><a href="{{ route('comptes-rendus.index') }}">← Retour à la liste</a></p>
+    <p><a href="{{ route('ordonnances.create', $examen->id) }}">Rédiger une ordonnance</a></p>
     <h1>Compte rendu : {{ $examen->last_name }} {{ $examen->first_name }}</h1>
     <p>{{ $examen->examen }} · {{ \Carbon\Carbon::parse($examen->starts_at)->format('d/m/Y H:i') }}
         @if ($rapport) · version {{ $rapport->version }} @endif
