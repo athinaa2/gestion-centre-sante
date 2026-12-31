@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CompteRenduController;
+use App\Http\Controllers\MesCompteRenduController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +11,7 @@ if (app()->environment('local')) {
         auth()->login(User::where('email', $email)->firstOrFail());
         request()->session()->regenerate();
 
-        return redirect()->route('comptes-rendus.index');
+        return redirect()->route(auth()->user()->role === 'patient' ? 'mes-comptes-rendus.index' : 'comptes-rendus.index');
     });
 }
 
@@ -19,4 +20,9 @@ Route::middleware('auth')->prefix('comptes-rendus')->name('comptes-rendus.')->co
     Route::get('/{appointment}', 'edit')->whereNumber('appointment')->name('edit');
     Route::post('/{appointment}', 'save')->whereNumber('appointment')->name('save');
     Route::post('/{appointment}/corriger', 'corriger')->whereNumber('appointment')->name('corriger');
+});
+
+Route::middleware('auth')->prefix('mes-comptes-rendus')->name('mes-comptes-rendus.')->controller(MesCompteRenduController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/{appointment}', 'show')->whereNumber('appointment')->name('show');
 });
