@@ -40,6 +40,7 @@
     </form>
 
     @if ($valide)
+        <p><a href="{{ route('pdf.compte-rendu', $examen->id) }}">Télécharger le PDF</a></p>
         <p>Un compte rendu validé n’est plus modifiable.</p>
         <form method="POST" action="{{ route('comptes-rendus.corriger', $examen->id) }}">
             @csrf

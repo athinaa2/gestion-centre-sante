@@ -3,6 +3,7 @@
 use App\Http\Controllers\CompteRenduController;
 use App\Http\Controllers\MesCompteRenduController;
 use App\Http\Controllers\OrdonnanceController;
+use App\Http\Controllers\PdfController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -32,4 +33,9 @@ Route::middleware('auth')->controller(OrdonnanceController::class)->group(functi
     Route::get('/ordonnances/{appointment}', 'create')->whereNumber('appointment')->name('ordonnances.create');
     Route::post('/ordonnances/{appointment}', 'store')->whereNumber('appointment')->name('ordonnances.store');
     Route::get('/mes-ordonnances', 'mine')->name('mes-ordonnances');
+});
+
+Route::middleware('auth')->prefix('pdf')->name('pdf.')->controller(PdfController::class)->group(function () {
+    Route::get('/compte-rendu/{appointment}', 'compteRendu')->whereNumber('appointment')->name('compte-rendu');
+    Route::get('/ordonnance/{prescription}', 'ordonnance')->whereNumber('prescription')->name('ordonnance');
 });

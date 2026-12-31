@@ -13,6 +13,7 @@
         <h2>{{ $o->type }} · {{ \Carbon\Carbon::parse($o->created_at)->format('d/m/Y') }}</h2>
         <ol>@foreach ($o->lignes as $ligne) <li>{{ $ligne->content }}</li> @endforeach</ol>
         @if ($o->comment) <p style="white-space: pre-line">{{ $o->comment }}</p> @endif
+        <p><a href="{{ route('pdf.ordonnance', $o->id) }}">Télécharger le PDF</a></p>
     @empty
         <p>Aucune ordonnance pour le moment.</p>
     @endforelse
