@@ -165,16 +165,14 @@ return [
         // Inscription publique désactivée : un compte est créé après validation par l'administrateur (F1.2).
         Features::resetPasswords(),
         // Features::emailVerification(),
-        Features::updateProfileInformation(),
+        // Nom et e-mail : modifiés par le centre, pas de route de modification libre.
         Features::updatePasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
             // 'window' => 0,
         ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
+        // Passkeys désactivées : hors du cahier des charges.
     ],
 
 ];
