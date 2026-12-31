@@ -9,6 +9,8 @@ use App\Actions\Fortify\UpdateUserProfileInformation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
@@ -49,7 +51,34 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
         RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request));
+            // 5 essais par compte et par IP, 20 par IP (essais sur plusieurs comptes).
+            return [
+                Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request)),
+                Limit::perMinute(20)->by('login-ip|'.$request->ip()),
+            ];
+        });
+
+        // Récupération et changement de mot de passe.
+        RateLimiter::for('mot-de-passe', function (Request $request) {
+            $route = $request->route()->getName();
+            $qui = $request->user()?->id ?? $request->ip();
+            $limites = [Limit::perMinute(5)->by($route.'|'.$qui)];
+
+            if ($route === 'password.email') {
+                // 3 demandes par adresse, pour ne pas inonder une boîte e-mail.
+                $limites[] = Limit::perMinute(3)->by('adresse|'.Str::lower((string) $request->input('email')));
+            }
+
+            return $limites;
+        });
+
+        // Les routes sont déclarées par Fortify : on leur ajoute la limite une fois chargées.
+        $this->app->booted(function () {
+            Route::getRoutes()->refreshNameLookups();
+
+            foreach (['password.email', 'password.update', 'user-password.update'] as $nom) {
+                Route::getRoutes()->getByName($nom)?->middleware('throttle:mot-de-passe');
+            }
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
