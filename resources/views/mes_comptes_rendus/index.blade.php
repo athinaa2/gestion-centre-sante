@@ -6,6 +6,7 @@
     <title>Mes comptes rendus</title>
 </head>
 <body>
+    <p><a href="{{ route('pieces-jointes.index') }}">Joindre une ordonnance</a></p>
     <h1>Mes comptes rendus</h1>
 
     <ul>

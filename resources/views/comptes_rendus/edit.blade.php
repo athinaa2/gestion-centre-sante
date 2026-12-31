@@ -13,6 +13,15 @@
         @if ($rapport) · version {{ $rapport->version }} @endif
     </p>
 
+    @if ($piecesJointes->isNotEmpty())
+        <h2>Ordonnance jointe par le patient</h2>
+        <ul>
+            @foreach ($piecesJointes as $doc)
+                <li><a href="{{ route('pieces-jointes.download', $doc->id) }}">{{ $doc->original_name }}</a></li>
+            @endforeach
+        </ul>
+    @endif
+
     @if (session('status'))
         <p role="status"><strong>{{ session('status') }}</strong></p>
     @endif

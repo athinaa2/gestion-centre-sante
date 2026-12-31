@@ -45,7 +45,10 @@ class CompteRenduController extends Controller
 
         $this->journal($request, 'record_view', $examen->patient_id);
 
-        return view('comptes_rendus.edit', ['examen' => $examen, 'rapport' => $rapport]);
+        $piecesJointes = DB::table('documents')->where('appointment_id', $appointment)
+            ->where('type', 'prescription')->orderBy('id')->get();
+
+        return view('comptes_rendus.edit', ['examen' => $examen, 'rapport' => $rapport, 'piecesJointes' => $piecesJointes]);
     }
 
     // Enregistre le brouillon, ou valide et signe
