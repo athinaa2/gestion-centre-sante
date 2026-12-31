@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\Admin\NurseController;
 use App\Http\Controllers\Admin\ExamTypeController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\ServiceController;
@@ -13,5 +15,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('specialties', SpecialtyController::class)->except('show');
         Route::resource('services', ServiceController::class)->except('show');
         Route::resource('rooms', RoomController::class)->except('show');
+        Route::resource('doctors', DoctorController::class)->except('show');
+        Route::resource('nurses', NurseController::class)->except('show');
         Route::resource('exam-types', ExamTypeController::class)->except('show');
     });

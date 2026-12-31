@@ -2,7 +2,9 @@
     <a href="{{ route('admin.specialties.index') }}">Spécialités</a> ·
     <a href="{{ route('admin.services.index') }}">Services</a> ·
     <a href="{{ route('admin.rooms.index') }}">Salles</a> ·
-    <a href="{{ route('admin.exam-types.index') }}">Examens</a>
+    <a href="{{ route('admin.exam-types.index') }}">Examens</a> ·
+    <a href="{{ route('admin.doctors.index') }}">Médecins</a> ·
+    <a href="{{ route('admin.nurses.index') }}">Infirmiers</a>
 </p>
 
 <h1>{{ $title }}</h1>
