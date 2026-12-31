@@ -1,0 +1,12 @@
+// LOT 0 : aucune route de page connectée (les pages arrivent dans les lots suivants).
+// Les pages d'erreur 403/404/419/429/500 sont utilisées automatiquement par Laravel.
+//
+// TEMPORAIRE, pour tester (à supprimer ensuite) : à coller dans routes/web.php ou routes/public.php
+if (app()->environment('local')) {
+    Route::view('/dev/apercu', 'dev.preview')->name('dev.preview');   // ?role=patient|technician|doctor|admin
+    Route::view('/dev/erreur-403', 'errors.403', [], 403);
+    Route::view('/dev/erreur-404', 'errors.404', [], 404);
+    Route::view('/dev/erreur-419', 'errors.419', [], 419);
+    Route::view('/dev/erreur-429', 'errors.429', [], 429);
+    Route::view('/dev/erreur-500', 'errors.500', [], 500);
+}
