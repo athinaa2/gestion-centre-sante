@@ -10,17 +10,13 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Compte de démonstration (développement uniquement).
-     * firstOrCreate : on peut relancer `php artisan db:seed` sans erreur "Duplicate entry".
-     * Avant le rendu final : remplacer 'password' par une valeur lue dans .env (DEMO_PASSWORD).
-     */
     public function run(): void
     {
+        // Compte de démonstration (développement uniquement)
         User::unguarded(fn () => User::firstOrCreate(
-            ['email' => 'sara@example.com'],
+            ['email' => 'test@example.com'],
             [
-                'first_name' => 'Sara',
+                'first_name' => 'User',
                 'last_name' => 'Test',
                 'role' => 'patient',
                 'is_active' => true,
