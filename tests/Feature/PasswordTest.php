@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -15,6 +16,30 @@ class PasswordTest extends TestCase
     use RefreshDatabase;
 
     private const NOUVEAU = 'un-nouveau-mot-de-passe';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Aucun appel réseau : on simule le service des mots de passe divulgués.
+        $divulgue = substr(strtoupper(sha1('motdepasse123')), 5);
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response($divulgue.':42')]);
+    }
+
+    public function test_un_mot_de_passe_trop_court_ou_divulgue_est_refuse(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['onze-lettre', 'motdepasse123', str_repeat('a', 73)] as $faible) {
+            $this->actingAs($user)->put('/user/password', [
+                'current_password' => 'password',
+                'password' => $faible,
+                'password_confirmation' => $faible,
+            ])->assertSessionHasErrorsIn('updatePassword', 'password');
+        }
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
 
     private function reinitialiser(User $user, string $token)
     {
