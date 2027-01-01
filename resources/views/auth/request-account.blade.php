@@ -10,7 +10,7 @@
     <h1>Demande de compte</h1>
     <p class="auth-lead">Compte patient : remplissez le formulaire.</p>
 
-    <form method="POST" action="{{ route('account-requests.store') }}" novalidate>
+    <form method="POST" action="{{ Route::has('account-requests.store') ? route('account-requests.store') : '#' }}" novalidate>
         @csrf
 
         <div class="form-row">
