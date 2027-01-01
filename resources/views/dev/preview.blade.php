@@ -1,6 +1,5 @@
 {{-- PAGE DE TEST TEMPORAIRE (à supprimer) : montre le layout et les composants. /dev/apercu?role=doctor --}}
-@extends('layouts.app', ['role' => request('role', 'patient')])
-
+@extends('layouts.dashboard', ['role' => request('role', 'patient')])
 @section('title', 'Aperçu du socle')
 @section('subtitle', 'Layout, composants et données factices.')
 

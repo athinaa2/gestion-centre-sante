@@ -10,7 +10,11 @@
     <h1>Connexion</h1>
     <p class="auth-lead">Accédez à votre espace sécurisé.</p>
 
-    <form method="POST" action="{{ route('login') }}" novalidate>
+    @if (session('status'))
+        <p class="success" role="status">{{ session('status') }}</p>
+    @endif
+
+    <form method="POST" action="{{ route('login.store') }}">
         @csrf
 
         <div class="field">
@@ -18,7 +22,7 @@
             <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" placeholder="nom@exemple.com" required autofocus
                    aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @error('email') aria-describedby="email-error" @enderror>
             @error('email')
-                <p class="field-error" id="email-error">{{ $message }}</p>
+                <p class="field-error" id="email-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
 
@@ -33,7 +37,7 @@
                 </button>
             </div>
             @error('password')
-                <p class="field-error" id="password-error">{{ $message }}</p>
+                <p class="field-error" id="password-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
 
@@ -50,5 +54,7 @@
         <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
     </form>
 
-    <p class="auth-switch">Pas encore de compte ? <a href="{{ route('account-requests.create') }}">Demander l’ouverture d’un compte</a></p>
+    @if (Route::has('account-requests.create'))
+        <p class="auth-switch">Pas encore de compte ? <a href="{{ route('account-requests.create') }}">Demander l’ouverture d’un compte</a></p>
+    @endif
 @endsection
