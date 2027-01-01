@@ -19,19 +19,34 @@
         </x-alert>
     @endif
 
+    <style>
+        .f4-cols { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.25rem; align-items: start; }
+        .f4-cols > * { align-content: start; }
+        .f4-constantes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .f4-constantes div { padding: .6rem .8rem; border-radius: 12px; background: #f2f7fc; }
+        .f4-constantes strong { display: block; }
+        @media (max-width: 1200px) { .f4-cols { grid-template-columns: 1fr; } }
+    </style>
+
+    <div class="f4-cols">
+    <div class="stack">
     <section class="card stack">
         <h2>{{ $examen->last_name }} {{ $examen->first_name }}</h2>
-        <p>{{ $examen->examen }} · {{ \Carbon\Carbon::parse($examen->starts_at)->format('d/m/Y H:i') }}
-            @if ($rapport)
-                · version {{ $rapport->version }} <x-badge :status="$valide ? 'Validé' : 'Brouillon'" />
-            @endif
-        </p>
-        @if ($piecesJointes->isNotEmpty())
-            <p>Ordonnance jointe par le patient :
-                @foreach ($piecesJointes as $doc)
-                    <a href="{{ route('pieces-jointes.download', $doc->id) }}">{{ $doc->original_name }}</a>
-                @endforeach
+        <p>{{ $examen->examen }} · {{ \Carbon\Carbon::parse($examen->starts_at)->format('d/m/Y H:i') }}@if ($salle) · {{ $salle }}@endif</p>
+        @if ($rapport)
+            <p>
+                <x-badge :tone="$valide ? 'success' : 'warning'">{{ $valide ? 'Validé' : 'Brouillon' }} · version {{ $rapport->version }} · enregistré le {{ \Carbon\Carbon::parse($rapport->updated_at)->format('d/m à H:i') }}</x-badge>
             </p>
+        @endif
+
+        @php($modeles = str_contains(mb_strtoupper($examen->examen), 'IRM') ? ['IRM cérébrale' => 'cérébrale', 'IRM genou' => 'du genou', 'IRM rachis' => 'du rachis'] : [])
+        @if (! $valide && $modeles)
+            <div class="btn-row" role="group" aria-label="Insérer un modèle">
+                <span>Insérer un modèle :</span>
+                @foreach ($modeles as $nom => $zone)
+                    <button class="btn btn--sm btn--outline" type="button" data-modele="{{ $zone }}">{{ $nom }}</button>
+                @endforeach
+            </div>
         @endif
     </section>
 
@@ -90,4 +105,65 @@
             <p class="form-hint">Enregistrez d’abord un brouillon pour ajouter un fichier.</p>
         @endif
     </section>
+    </div>
+
+    <aside class="stack">
+        @if ($contreIndications || $allergies)
+            <x-alert type="danger" title="Contre-indication ou allergie déclarée">
+                {{ $contreIndications }}@if ($allergies) <br>Allergies : {{ $allergies }} @endif
+            </x-alert>
+        @endif
+
+        <section class="card stack">
+            <h3>Constantes du jour</h3>
+            @if ($constantes)
+                <div class="f4-constantes">
+                    <div><strong>{{ $constantes->systolic_pressure && $constantes->diastolic_pressure ? $constantes->systolic_pressure.'/'.$constantes->diastolic_pressure : '—' }}</strong>Tension (mmHg)</div>
+                    <div><strong>{{ $constantes->heart_rate ?? '—' }}</strong>bpm</div>
+                    <div><strong>{{ $constantes->temperature ?? '—' }}</strong>°C</div>
+                    <div><strong>{{ $constantes->weight_kg ?? '—' }}</strong>kg</div>
+                </div>
+            @else
+                <p>Aucune constante saisie.</p>
+            @endif
+        </section>
+
+        <section class="card stack">
+            <h3>Prescription jointe</h3>
+            @forelse ($piecesJointes as $doc)
+                <p><a href="{{ route('pieces-jointes.download', $doc->id) }}">{{ $doc->original_name }}</a><br><small>Ajouté par le patient</small></p>
+            @empty
+                <p>Aucun fichier joint.</p>
+            @endforelse
+        </section>
+
+        <section class="card stack">
+            <h3>Examens précédents</h3>
+            @forelse ($precedents as $ancien)
+                <p>{{ $ancien->examen }}<br><small>{{ \Carbon\Carbon::parse($ancien->starts_at)->format('d/m/Y') }}</small><br>
+                    <a class="btn btn--sm btn--outline" href="{{ route('comptes-rendus.edit', $ancien->id) }}">Voir</a></p>
+            @empty
+                <p>Aucun examen précédent.</p>
+            @endforelse
+        </section>
+    </aside>
+    </div>
+
+    <script>
+        // Un modèle ne remplit que les champs vides et ne rédige aucun résultat à la place du médecin
+        document.querySelectorAll('[data-modele]').forEach(function (bouton) {
+            bouton.addEventListener('click', function () {
+                const zone = bouton.dataset.modele;
+                const textes = {
+                    technique: 'IRM ' + zone + ' : séquences [à compléter]. Produit de contraste : [à compléter].',
+                    findings: 'Analyse ' + zone + ' : [à compléter]',
+                    conclusion: '[à compléter]'
+                };
+                Object.keys(textes).forEach(function (champ) {
+                    const element = document.getElementById(champ);
+                    if (! element.value.trim()) element.value = textes[champ];
+                });
+            });
+        });
+    </script>
 @endsection

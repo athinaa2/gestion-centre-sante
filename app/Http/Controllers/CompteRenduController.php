@@ -51,7 +51,34 @@ class CompteRenduController extends Controller
         $resultats = DB::table('documents')->where('appointment_id', $appointment)
             ->where('type', 'result')->orderBy('id')->get();
 
-        return view('comptes_rendus.edit', ['examen' => $examen, 'rapport' => $rapport, 'piecesJointes' => $piecesJointes, 'resultats' => $resultats]);
+        // Colonne de droite : données saisies par le dossier patient (F3) et par l'infirmier
+        $dossier = DB::table('medical_records')->where('patient_id', $examen->patient_id)->first();
+
+        $constantes = DB::table('vitals')->where('patient_id', $examen->patient_id)
+            ->where(fn ($q) => $q->where('appointment_id', $appointment)
+                ->orWhereDate('measured_at', \Carbon\Carbon::parse($examen->starts_at)->toDateString()))
+            ->orderByDesc('measured_at')->first();
+
+        // RG8 : uniquement les examens de ce patient faits par CE médecin
+        $precedents = DB::table('appointments as a')
+            ->join('exam_types as e', 'e.id', '=', 'a.exam_type_id')
+            ->where('a.patient_id', $examen->patient_id)
+            ->where('a.doctor_id', $this->doctorId())
+            ->where('a.id', '!=', $appointment)
+            ->where('a.starts_at', '<', $examen->starts_at)
+            ->whereIn('a.status', ['confirmed', 'completed'])
+            ->orderByDesc('a.starts_at')->limit(5)
+            ->select('a.id', 'a.starts_at', 'e.name as examen')->get();
+
+        $salle = DB::table('appointments as a')->join('rooms as r', 'r.id', '=', 'a.room_id')
+            ->where('a.id', $appointment)->value('r.name');
+
+        return view('comptes_rendus.edit', [
+            'examen' => $examen, 'rapport' => $rapport, 'piecesJointes' => $piecesJointes, 'resultats' => $resultats,
+            'contreIndications' => $this->lisible($dossier->contraindications ?? null),
+            'allergies' => $this->lisible($dossier->allergies ?? null),
+            'constantes' => $constantes, 'precedents' => $precedents, 'salle' => $salle,
+        ]);
     }
 
     // Enregistre le brouillon, ou valide et signe
@@ -62,6 +89,11 @@ class CompteRenduController extends Controller
 
         $regle = [$valider ? 'required' : 'nullable', 'string', 'max:5000'];
         $donnees = $request->validate(array_fill_keys(self::CHAMPS, $regle));
+
+        // Un modèle non rempli ne doit pas être signé
+        if ($valider && str_contains(implode(' ', $donnees), '[à compléter]')) {
+            return back()->withInput()->withErrors(['findings' => 'Remplacez les mentions « [à compléter] » avant de valider.']);
+        }
 
         DB::transaction(function () use ($appointment, $donnees, $valider) {
             // Verrou : deux enregistrements simultanés passent l'un après l'autre
@@ -111,6 +143,20 @@ class CompteRenduController extends Controller
         });
 
         return redirect()->route('comptes-rendus.edit', $appointment);
+    }
+
+    // Les champs du dossier sont chiffrés ; une valeur non chiffrée (données d'essai) est affichée telle quelle
+    private function lisible(?string $valeur): ?string
+    {
+        if (blank($valeur)) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($valeur);
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            return $valeur;
+        }
     }
 
     private function doctorId(): int

@@ -41,3 +41,7 @@ Route::middleware('auth')->prefix('resultats')->name('resultats.')->controller(R
     Route::post('/{appointment}', 'store')->whereNumber('appointment')->name('store');
     Route::get('/{document}/telecharger', 'download')->whereNumber('document')->name('download');
 });
+Route::middleware('auth')->group(function () {
+    Route::get('/doctor/comptes-rendus', [\App\Http\Controllers\CompteRenduController::class, 'index'])->name('doctor.report');
+    Route::get('/patient/dossier', [\App\Http\Controllers\MesCompteRenduController::class, 'index'])->name('patient.record');
+});

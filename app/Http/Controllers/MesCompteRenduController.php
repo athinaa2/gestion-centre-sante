@@ -8,11 +8,26 @@ use Illuminate\Support\Facades\DB;
 
 class MesCompteRenduController extends Controller
 {
-    public function index()
+    // « Mon dossier » : comptes rendus validés et ordonnances du patient
+    public function index(Request $request)
     {
         $rapports = $this->valides()->orderByDesc('a.starts_at')->get();
 
-        return view('mes_comptes_rendus.index', ['rapports' => $rapports]);
+        $patientId = DB::table('patients')->where('user_id', auth()->id())->value('id');
+        $ordonnances = DB::table('prescriptions')->where('patient_id', $patientId)->orderByDesc('id')->get();
+
+        $medecins = DB::table('doctors as d')->join('users as u', 'u.id', '=', 'd.user_id')
+            ->whereIn('d.id', $rapports->pluck('doctor_id')->merge($ordonnances->pluck('doctor_id')))
+            ->select('d.id', 'u.last_name', 'u.first_name')->get()->keyBy('id');
+
+        DB::table('audit_logs')->insert([
+            'user_id' => auth()->id(), 'action' => 'record_view', 'resource_type' => 'patient',
+            'resource_id' => $patientId, 'ip_address' => $request->ip(), 'status' => 'success',
+        ]);
+
+        return response()
+            ->view('mes_comptes_rendus.index', ['rapports' => $rapports, 'ordonnances' => $ordonnances, 'medecins' => $medecins])
+            ->header('Cache-Control', 'no-store');
     }
 
     public function show(Request $request, int $appointment)
