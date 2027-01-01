@@ -32,7 +32,16 @@ class MesCompteRenduController extends Controller
         ]);
 
         return response()
-            ->view('mes_comptes_rendus.show', ['rapport' => $rapport])
+            ->view('mes_comptes_rendus.show', [
+                'rapport' => $rapport,
+                // Uniquement les fichiers d'une version validée
+                'resultats' => DB::table('documents as doc')
+                    ->join('reports as r', 'r.id', '=', 'doc.report_id')
+                    ->where('r.appointment_id', $appointment)
+                    ->where('r.status', 'validated')
+                    ->where('doc.type', 'result')
+                    ->orderBy('doc.id')->select('doc.id', 'doc.original_name')->get(),
+            ])
             ->header('Cache-Control', 'no-store'); // pas de copie en cache d'une page médicale
     }
 

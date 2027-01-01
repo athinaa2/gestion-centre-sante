@@ -5,6 +5,7 @@ use App\Http\Controllers\MesCompteRenduController;
 use App\Http\Controllers\OrdonnanceController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\PieceJointeController;
+use App\Http\Controllers\ResultatController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +44,11 @@ Route::middleware('auth')->prefix('pdf')->name('pdf.')->controller(PdfController
 
 Route::middleware('auth')->prefix('pieces-jointes')->name('pieces-jointes.')->controller(PieceJointeController::class)->group(function () {
     Route::get('/', 'index')->name('index');
+    Route::post('/{appointment}', 'store')->whereNumber('appointment')->name('store');
+    Route::get('/{document}/telecharger', 'download')->whereNumber('document')->name('download');
+});
+
+Route::middleware('auth')->prefix('resultats')->name('resultats.')->controller(ResultatController::class)->group(function () {
     Route::post('/{appointment}', 'store')->whereNumber('appointment')->name('store');
     Route::get('/{document}/telecharger', 'download')->whereNumber('document')->name('download');
 });

@@ -1,39 +1,32 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Joindre une ordonnance</title>
-</head>
-<body>
-    <p><a href="{{ route('mes-comptes-rendus.index') }}">Mes comptes rendus</a></p>
-    <h1>Joindre une ordonnance</h1>
-    <p>Formats acceptés : PDF, JPG ou PNG, 5 Mo maximum.</p>
+@extends('layouts.dashboard', ['role' => 'patient', 'unreadCount' => 0])
+@section('title', 'Joindre une ordonnance')
+@section('subtitle', 'PDF, JPG ou PNG, 5 Mo maximum.')
 
-    @if (session('status'))
-        <p role="status"><strong>{{ session('status') }}</strong></p>
-    @endif
+@section('content')
+    @include('f4.liens-patient')
+
     @if ($errors->any())
-        <ul role="alert">
-            @foreach ($errors->all() as $erreur) <li>{{ $erreur }}</li> @endforeach
-        </ul>
+        <x-alert type="danger" title="À corriger">
+            @foreach ($errors->all() as $erreur) <span>{{ $erreur }}</span><br> @endforeach
+        </x-alert>
     @endif
 
     @forelse ($rendezVous as $rdv)
-        <h2>{{ $rdv->examen }} · {{ \Carbon\Carbon::parse($rdv->starts_at)->format('d/m/Y H:i') }}</h2>
-        <ul>
+        <section class="card stack">
+            <h2>{{ $rdv->examen }} · {{ \Carbon\Carbon::parse($rdv->starts_at)->format('d/m/Y H:i') }}</h2>
             @foreach ($documents->get($rdv->id, []) as $doc)
-                <li><a href="{{ route('pieces-jointes.download', $doc->id) }}">{{ $doc->original_name }}</a></li>
+                <p><a href="{{ route('pieces-jointes.download', $doc->id) }}">{{ $doc->original_name }}</a></p>
             @endforeach
-        </ul>
-        <form method="POST" action="{{ route('pieces-jointes.store', $rdv->id) }}" enctype="multipart/form-data">
-            @csrf
-            <label for="fichier-{{ $rdv->id }}">Fichier</label>
-            <input id="fichier-{{ $rdv->id }}" type="file" name="fichier" accept=".pdf,.jpg,.jpeg,.png" required>
-            <button type="submit">Envoyer</button>
-        </form>
+            <form method="POST" action="{{ route('pieces-jointes.store', $rdv->id) }}" enctype="multipart/form-data">
+                @csrf
+                <div class="field">
+                    <label for="fichier-{{ $rdv->id }}">Fichier</label>
+                    <input id="fichier-{{ $rdv->id }}" type="file" name="fichier" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+                <button class="btn btn--primary" type="submit">Envoyer</button>
+            </form>
+        </section>
     @empty
-        <p>Aucun rendez-vous.</p>
+        <section class="card"><p>Aucun rendez-vous.</p></section>
     @endforelse
-</body>
-</html>
+@endsection

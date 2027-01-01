@@ -1,20 +1,27 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Compte rendu</title>
-</head>
-<body>
-    <p><a href="{{ route('mes-comptes-rendus.index') }}">← Mes comptes rendus</a></p>
-    <h1>{{ $rapport->examen }}</h1>
-    <p>Examen du {{ \Carbon\Carbon::parse($rapport->starts_at)->format('d/m/Y H:i') }}</p>
+@extends('layouts.dashboard', ['role' => 'patient', 'unreadCount' => 0])
+@section('title', 'Compte rendu')
+@section('subtitle', $rapport->examen.' du '.\Carbon\Carbon::parse($rapport->starts_at)->format('d/m/Y H:i'))
 
-    <p><a href="{{ route('pdf.compte-rendu', request()->route('appointment')) }}">Télécharger le PDF</a></p>
+@section('content')
+    @include('f4.liens-patient')
 
-    @foreach (['indication' => 'Indication', 'technique' => 'Technique', 'findings' => 'Résultats', 'conclusion' => 'Conclusion'] as $champ => $libelle)
-        <h2>{{ $libelle }}</h2>
-        <p style="white-space: pre-line">{{ $rapport->$champ }}</p>
-    @endforeach
-</body>
-</html>
+    <div class="btn-row">
+        <a class="btn btn--sm btn--primary" href="{{ route('pdf.compte-rendu', request()->route('appointment')) }}">Télécharger le PDF</a>
+    </div>
+
+    <article class="card stack">
+        @foreach (['indication' => 'Indication', 'technique' => 'Technique', 'findings' => 'Résultats', 'conclusion' => 'Conclusion'] as $champ => $libelle)
+            <h3>{{ $libelle }}</h3>
+            <p style="white-space: pre-line">{{ $rapport->$champ }}</p>
+        @endforeach
+    </article>
+
+    @if ($resultats->isNotEmpty())
+        <section class="card stack">
+            <h2>Fichiers de résultat</h2>
+            @foreach ($resultats as $doc)
+                <p><a href="{{ route('resultats.download', $doc->id) }}">{{ $doc->original_name }}</a></p>
+            @endforeach
+        </section>
+    @endif
+@endsection
