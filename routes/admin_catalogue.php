@@ -12,6 +12,8 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        // Lien « Catalogue » du menu admin.
+        Route::redirect('catalogue', '/admin/specialties')->name('catalogue');
         Route::resource('specialties', SpecialtyController::class)->except('show');
         Route::resource('services', ServiceController::class)->except('show');
         Route::resource('rooms', RoomController::class)->except('show');

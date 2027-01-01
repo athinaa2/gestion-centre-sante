@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.dashboard', ['role' => 'admin'])
 
 @section('title', 'Salles')
 
