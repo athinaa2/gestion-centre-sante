@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ClosureController;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\NurseController;
 use App\Http\Controllers\Admin\ExamTypeController;
@@ -12,6 +13,10 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('closures', [ClosureController::class, 'index'])->name('closures');
+        Route::post('closures', [ClosureController::class, 'store'])->name('closures.store');
+        Route::delete('closures/{closure}', [ClosureController::class, 'destroy'])->name('closures.destroy');
+
         // Lien « Catalogue » du menu admin.
         Route::redirect('catalogue', '/admin/specialties')->name('catalogue');
         Route::resource('specialties', SpecialtyController::class)->except('show');
