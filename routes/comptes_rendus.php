@@ -6,18 +6,7 @@ use App\Http\Controllers\OrdonnanceController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\PieceJointeController;
 use App\Http\Controllers\ResultatController;
-use App\Models\User;
 use Illuminate\Support\Facades\Route;
-
-// Connexion rapide, en local seulement. À SUPPRIMER avant le rendu.
-if (app()->environment('local')) {
-    Route::get('/dev/f4/{email}', function (string $email) {
-        auth()->login(User::where('email', $email)->firstOrFail());
-        request()->session()->regenerate();
-
-        return redirect()->route(auth()->user()->role === 'patient' ? 'mes-comptes-rendus.index' : 'comptes-rendus.index');
-    });
-}
 
 Route::middleware('auth')->prefix('comptes-rendus')->name('comptes-rendus.')->controller(CompteRenduController::class)->group(function () {
     Route::get('/', 'index')->name('index');

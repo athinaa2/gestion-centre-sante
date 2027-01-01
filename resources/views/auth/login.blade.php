@@ -1,29 +1,60 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Connexion</title>
-</head>
-<body>
-    <h1>Connexion</h1>
+@extends('layouts.auth')
 
-    @if ($errors->any())
-        <p>{{ $errors->first() }}</p>
+@section('title', 'Connexion')
+@section('panel_badge', 'Espace patient et équipe')
+@section('panel_title', 'Votre santé, un rendez-vous à la fois.')
+@section('panel_text', 'Connectez-vous pour réserver vos examens et consulter vos comptes rendus.')
+@section('footnote', 'Vos données de santé restent strictement confidentielles.')
+
+@section('content')
+    <h1>Connexion</h1>
+    <p class="auth-lead">Accédez à votre espace sécurisé.</p>
+
+    @if (session('status'))
+        <p class="success" role="status">{{ session('status') }}</p>
     @endif
 
-    <form method="POST" action="{{ url('/login') }}">
+    <form method="POST" action="{{ route('login.store') }}">
         @csrf
 
-        <label for="email">E-mail</label>
-        <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus>
+        <div class="field">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" placeholder="nom@exemple.com" required autofocus
+                   aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @error('email') aria-describedby="email-error" @enderror>
+            @error('email')
+                <p class="field-error" id="email-error" role="alert">{{ $message }}</p>
+            @enderror
+        </div>
 
-        <label for="password">Mot de passe</label>
-        <input id="password" type="password" name="password" required>
+        <div class="field">
+            <label for="password">Mot de passe</label>
+            <div class="password-field">
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required
+                       aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @error('password') aria-describedby="password-error" @enderror>
+                <button class="password-toggle" type="button" data-password-toggle="password" aria-controls="password" aria-pressed="false" aria-label="Afficher le mot de passe">
+                    <x-icon name="eye" class="icon-show" />
+                    <x-icon name="eye-off" class="icon-hide" />
+                </button>
+            </div>
+            @error('password')
+                <p class="field-error" id="password-error" role="alert">{{ $message }}</p>
+            @enderror
+        </div>
 
-        <label><input type="checkbox" name="remember"> Se souvenir de moi</label>
+        <div class="form-options">
+            <label class="check" for="remember">
+                <input id="remember" name="remember" type="checkbox" value="1" @checked(old('remember'))>
+                <span>Se souvenir de moi</span>
+            </label>
+            @if (Route::has('password.request'))
+                <a href="{{ route('password.request') }}">Mot de passe oublié ?</a>
+            @endif
+        </div>
 
-        <button type="submit">Se connecter</button>
+        <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
     </form>
-</body>
-</html>
+
+    @if (Route::has('account-requests.create'))
+        <p class="auth-switch">Pas encore de compte ? <a href="{{ route('account-requests.create') }}">Demander l’ouverture d’un compte</a></p>
+    @endif
+@endsection

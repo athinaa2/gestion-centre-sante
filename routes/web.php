@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+// Routes de test : fichier local, ignoré par Git.
+if (app()->environment('local') && file_exists(__DIR__.'/dev-preview.php')) {
+    require __DIR__.'/dev-preview.php';
+}
 
-Route::get('/', function () {
-    return view('welcome');
-});
 require __DIR__.'/comptes_rendus.php';
 
