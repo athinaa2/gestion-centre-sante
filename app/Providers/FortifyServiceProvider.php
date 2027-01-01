@@ -43,6 +43,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->appendMiddlewareToGroup('web', \App\Http\Middleware\ExigerDoubleAuthentification::class);
         Fortify::loginView(fn () => view('auth.login'));
 
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
