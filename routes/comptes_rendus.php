@@ -45,8 +45,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/doctor/comptes-rendus', [\App\Http\Controllers\CompteRenduController::class, 'index'])->name('doctor.report');
     Route::get('/patient/dossier', [\App\Http\Controllers\MesCompteRenduController::class, 'index'])->name('patient.record');
 });
-Route::middleware('auth')->group(function () {
-    Route::get('/patient/dashboard', [\App\Http\Controllers\TableauDeBordController::class, 'patient'])->name('patient.dashboard');
-    Route::get('/doctor/agenda', [\App\Http\Controllers\TableauDeBordController::class, 'medecin'])->name('doctor.agenda');
-});
+
 Route::middleware('auth')->get('/ordonnances', [OrdonnanceController::class, 'index'])->name('ordonnances.index');

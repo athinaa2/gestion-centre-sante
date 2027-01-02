@@ -74,26 +74,24 @@
             @endforelse
         </section>
     </div>
-
-    @php
-        // Sans aucune mesure, on montre la courbe d'exemple de la maquette, annoncée comme exemple
-        $exemple = $poids->isEmpty();
-        $mois = [1 => 'Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
-        $valeurs = $exemple ? [68, 69.5, 69, 72, 73] : $poids->pluck('weight_kg')->map(fn ($v) => (float) $v)->all();
-        $libelles = $exemple ? ['Juin', 'Sept.', 'Oct.', 'Nov.', 'Déc.']
-            : $poids->map(fn ($p) => $mois[\Carbon\Carbon::parse($p->measured_at)->month])->all();
-        $bas = min($valeurs);
-        $ecart = max(max($valeurs) - $bas, 1);
-        $n = count($valeurs);
-        $points = [];
-        foreach ($valeurs as $i => $v) {
-            $points[] = [
-                $n > 1 ? round(22 + $i * 556 / ($n - 1), 1) : 300,
-                round(110 - ($v - $bas) / $ecart * 65, 1),
-                $v,
-            ];
-        }
-    @endphp
+     <section class="card md-graphe">
+    <h3>Mes rendez-vous</h3>
+    <p>
+        @foreach ($totaux as $libelle => $nombre)
+            <span style="margin-right: 1.5rem">{{ $libelle }} : <strong>{{ $nombre }}</strong></span>
+        @endforeach
+    </p>
+    <div style="display: flex; align-items: flex-end; gap: 1rem; height: 170px">
+        @foreach ($parMois as $m)
+            <div style="flex: 1; text-align: center">
+                <strong>{{ $m['total'] }}</strong>
+                <div style="height: {{ round($m['total'] / max($parMois->max('total'), 1) * 110) }}px; background: #2d6cbe; border-radius: 8px 8px 0 0"></div>
+                <small>{{ $m['libelle'] }}</small>
+            </div>
+        @endforeach
+    </div>
+    </section>
+    
     <section class="card md-graphe">
         <h3>Mes constantes : poids (kg)</h3>
         <svg viewBox="0 0 600 190" role="img" aria-label="Évolution du poids : {{ implode(', ', $valeurs) }} kg">

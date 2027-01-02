@@ -88,8 +88,10 @@ class CompteRenduController extends Controller
         $valider = $request->input('action') === 'valider';
 
         $regle = [$valider ? 'required' : 'nullable', 'string', 'max:5000'];
-        $donnees = $request->validate(array_fill_keys(self::CHAMPS, $regle));
-
+       $donnees = $request->validate(
+    array_fill_keys(self::CHAMPS, $regle),
+    ['required' => 'Remplissez tous les champs avant de valider.']
+);
         // Un modèle non rempli ne doit pas être signé
         if ($valider && str_contains(implode(' ', $donnees), '[à compléter]')) {
             return back()->withInput()->withErrors(['findings' => 'Remplacez les mentions « [à compléter] » avant de valider.']);

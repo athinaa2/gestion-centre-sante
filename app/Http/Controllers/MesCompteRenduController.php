@@ -26,18 +26,27 @@ class MesCompteRenduController extends Controller
         foreach (['medical_history', 'allergies', 'current_treatments', 'contraindications'] as $champ) {
             $infos[$champ] = $this->lisible($dossier->$champ ?? null);
         }
-        $poids = DB::table('vitals')->where('patient_id', $patientId)->whereNotNull('weight_kg')
-            ->orderByDesc('measured_at')->limit(6)->get(['measured_at', 'weight_kg'])->reverse()->values();
+       $rdv = DB::table('appointments')->where('patient_id', $patientId)->get(['starts_at', 'status']);
 
-        DB::table('audit_logs')->insert([
-            'user_id' => auth()->id(), 'action' => 'record_view', 'resource_type' => 'patient',
-            'resource_id' => $patientId, 'ip_address' => $request->ip(), 'status' => 'success',
-        ]);
+        $parMois = collect(range(5, 0))->map(function ($i) use ($rdv) {
+        $mois = now()->startOfMonth()->subMonths($i);
 
+         return [
+        'libelle' => ucfirst($mois->locale('fr')->isoFormat('MMM')),
+        'total' => $rdv->filter(fn ($r) => str_starts_with($r->starts_at, $mois->format('Y-m')))->count(),
+        ];
+        });
+
+        $totaux = [
+        'Total' => $rdv->count(),
+        'Terminés' => $rdv->where('status', 'completed')->count(),
+        'À venir' => $rdv->whereIn('status', ['pending', 'confirmed', 'postponed'])->where('starts_at', '>=', now()->toDateTimeString())->count(),
+        'Annulés' => $rdv->where('status', 'cancelled')->count(),
+     ];
         return response()
             ->view('mes_comptes_rendus.index', [
                 'rapports' => $rapports, 'ordonnances' => $ordonnances, 'medecins' => $medecins,
-                'infos' => $infos, 'poids' => $poids,
+                'infos' => $infos, 'parMois' => $parMois, 'totaux' => $totaux,
                 'nonLues' => DB::table('notifications')->where('user_id', auth()->id())->whereNull('read_at')->count(),
             ])
             ->header('Cache-Control', 'no-store');
