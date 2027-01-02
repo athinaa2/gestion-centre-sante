@@ -8,17 +8,30 @@
     $role = in_array($role ?? null, ['patient', 'technician', 'doctor', 'admin'], true) ? $role : 'patient';
 
     // Variante de navigation selon le rôle : topbar (patient), rail (technicien), sidebar (médecin, admin).
-    $nav = ['patient' => 'topbar', 'technician' => 'rail', 'doctor' => 'sidebar', 'admin' => 'sidebar'][$role];
+    $nav = ['patient' => 'sidebar', 'technician' => 'rail', 'doctor' => 'sidebar', 'admin' => 'sidebar'][$role];
 
     // Données factices du profil (PRODUCTION : remplacer par auth()->user()).
     // 'tone' ne sert que pour la variante sidebar : médecin = claire, admin = foncée.
     $profiles = [
-        'patient' => ['name' => '[Nom Prénom]', 'subtitle' => 'Espace patient', 'pill' => '[Prénom]', 'icon' => 'user', 'search' => null, 'tone' => null],
+        'patient' => ['name' => '[Nom Prénom]', 'subtitle' => 'Espace patient', 'pill' => '[Prénom]', 'icon' => 'user', 'search' => null, 'tone' => 'patient'],
         'technician' => ['name' => '[Nom Prénom]', 'subtitle' => 'Technicien(ne)', 'pill' => '[Prénom]', 'icon' => 'user', 'search' => 'Rechercher un patient…', 'tone' => null],
         'doctor' => ['name' => 'Dr. [Nom Prénom]', 'subtitle' => 'Médecin · [Spécialité]', 'pill' => 'Dr. [Nom]', 'icon' => 'user', 'search' => 'Rechercher…', 'tone' => 'light'],
         'admin' => ['name' => '[Nom Prénom]', 'subtitle' => 'Administrateur', 'pill' => 'Admin', 'icon' => 'shield-check', 'search' => 'Rechercher…', 'tone' => 'dark'],
     ];
     $profile = $profiles[$role];
+
+    // Vrai nom de la personne connectée à la place des textes d'essai
+    if ($u = auth()->user()) {
+        $nom = $u->last_name.' '.$u->first_name;
+        $profile['name'] = $role === 'doctor' ? 'Dr. '.$nom : $nom;
+        $profile['pill'] = $role === 'doctor' ? 'Dr. '.$u->last_name : $u->first_name;
+        if ($role === 'doctor') {
+            $profile['subtitle'] = 'Médecin';
+        }
+    }
+    if ($role === 'doctor' && auth()->check()) {
+        $unreadCount = \Illuminate\Support\Facades\DB::table('notifications')->where('user_id', auth()->id())->whereNull('read_at')->count();
+    }
     $unreadCount = $unreadCount ?? ($role === 'technician' ? 2 : 3);
 @endphp
 <!DOCTYPE html>
@@ -31,6 +44,9 @@
     <link rel="preload" href="{{ asset('fonts/Outfit-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/Heading-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($role === 'doctor')
+        @include('f4.style-medecin')
+    @endif
 </head>
 <body class="app-body app-body--{{ $nav }}">
     <a class="skip-link" href="#main">Aller au contenu</a>
