@@ -17,6 +17,9 @@
         .md-pdf { display: inline-flex; align-items: center; gap: .5rem; padding: .65rem 1.4rem; border: 1.5px solid #1f4e8c; border-radius: 999px; color: #4a6078; font-weight: 700; font-size: .8rem; text-decoration: none; }
         .md-graphe svg { display: block; width: 100%; max-width: 600px; margin: 0 auto; }
         .md-graphe text { fill: #6b7f95; font-size: 11px; }
+        .md-totaux { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1rem; }
+        .md-totaux div { min-width: 6.5rem; padding: .6rem .9rem; border-radius: 12px; background: #f2f7fc; font-size: .8rem; }
+        .md-totaux strong { display: block; font-size: 1.2rem; color: #1e3a5f; }
         .md-note { font-size: .8rem; margin: .5rem 0 0; }
         @media (max-width: 800px) { .md-grille { grid-template-columns: minmax(0, 1fr); } }
     </style>
@@ -74,36 +77,32 @@
             @endforelse
         </section>
     </div>
-     <section class="card md-graphe">
-    <h3>Mes rendez-vous</h3>
-    <p>
-        @foreach ($totaux as $libelle => $nombre)
-            <span style="margin-right: 1.5rem">{{ $libelle }} : <strong>{{ $nombre }}</strong></span>
-        @endforeach
-    </p>
-    <div style="display: flex; align-items: flex-end; gap: 1rem; height: 170px">
-        @foreach ($parMois as $m)
-            <div style="flex: 1; text-align: center">
-                <strong>{{ $m['total'] }}</strong>
-                <div style="height: {{ round($m['total'] / max($parMois->max('total'), 1) * 110) }}px; background: #2d6cbe; border-radius: 8px 8px 0 0"></div>
-                <small>{{ $m['libelle'] }}</small>
-            </div>
-        @endforeach
-    </div>
-    </section>
-    
+    @php
+        // Courbe du nombre de rendez-vous sur les 6 derniers mois
+        $max = max($parMois->max('total'), 1);
+        $points = $parMois->values()->map(fn ($m, $i) => [
+            'x' => 30 + $i * 108, 'y' => round(135 - $m['total'] / $max * 100, 1),
+            'total' => $m['total'], 'mois' => $m['libelle'],
+        ]);
+    @endphp
     <section class="card md-graphe">
-        <h3>Mes constantes : poids (kg)</h3>
-        <svg viewBox="0 0 600 190" role="img" aria-label="Évolution du poids : {{ implode(', ', $valeurs) }} kg">
-            @foreach ([15, 68, 121, 164] as $y)
+        <h3>Mes rendez-vous : 6 derniers mois</h3>
+        <div class="md-totaux">
+            @foreach ($totaux as $libelle => $nombre)
+                <div><strong>{{ $nombre }}</strong>{{ $libelle }}</div>
+            @endforeach
+        </div>
+        <svg viewBox="0 0 600 170" role="img" aria-label="Rendez-vous par mois : {{ $points->map(fn ($p) => $p['mois'].' '.$p['total'])->implode(', ') }}">
+            @foreach ([35, 85, 135] as $y)
                 <line x1="0" x2="600" y1="{{ $y }}" y2="{{ $y }}" stroke="#e1ecf5" />
             @endforeach
-            <polyline fill="none" stroke="#2d6cbe" stroke-width="3" points="{{ collect($points)->map(fn ($p) => $p[0].','.$p[1])->implode(' ') }}" />
-            @foreach ($points as $i => $p)
-                <circle cx="{{ $p[0] }}" cy="{{ $p[1] }}" r="5" fill="#fff" stroke="#2d6cbe" stroke-width="3"><title>{{ $p[2] }} kg</title></circle>
-                <text x="{{ $p[0] }}" y="184" text-anchor="middle">{{ $libelles[$i] }}</text>
+            <polyline fill="none" stroke="#2d6cbe" stroke-width="3" points="{{ $points->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ') }}" />
+            @foreach ($points as $p)
+                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="5" fill="#fff" stroke="#2d6cbe" stroke-width="3" />
+                <text x="{{ $p['x'] }}" y="{{ $p['y'] - 12 }}" text-anchor="middle">{{ $p['total'] }}</text>
+                <text x="{{ $p['x'] }}" y="164" text-anchor="middle">{{ $p['mois'] }}</text>
             @endforeach
         </svg>
-        <p class="md-note">@if ($exemple) Exemple de données. @endif Les constantes sont saisies par le technicien lors de vos examens.</p>
+        <p class="md-note">Le graphique compte tous vos rendez-vous de chaque mois, annulés compris.</p>
     </section>
 @endsection

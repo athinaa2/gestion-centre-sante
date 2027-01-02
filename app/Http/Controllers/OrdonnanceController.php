@@ -8,14 +8,27 @@ use Illuminate\Support\Facades\DB;
 
 class OrdonnanceController extends Controller
 {
-    // Page « Ordonnances » du menu : on ouvre le patient le plus récent
+    // Page « Ordonnances » du menu : la liste des examens, comme pour les comptes rendus
     public function index()
     {
-        $dernier = $this->examens()->first();
+        abort_unless(auth()->user()->role === 'doctor', 403);
 
-        return $dernier
-            ? redirect()->route('ordonnances.create', $dernier->id)
-            : redirect()->route('comptes-rendus.index')->with('status', 'Aucun examen : aucune ordonnance à rédiger pour le moment.');
+        $examens = DB::table('appointments as a')
+            ->join('doctors as d', 'd.id', '=', 'a.doctor_id')
+            ->join('patients as p', 'p.id', '=', 'a.patient_id')
+            ->join('users as u', 'u.id', '=', 'p.user_id')
+            ->join('exam_types as e', 'e.id', '=', 'a.exam_type_id')
+            ->where('d.user_id', auth()->id())
+            ->whereIn('a.status', ['confirmed', 'completed'])
+            ->orderByDesc('a.starts_at')
+            ->select('a.id', 'a.starts_at', 'e.name as examen', 'u.first_name', 'u.last_name')
+            ->selectSub(
+                DB::table('prescriptions')->selectRaw('count(*)')->whereColumn('appointment_id', 'a.id'),
+                'nombre'
+            )
+            ->paginate(10);
+
+        return view('ordonnances.index', ['examens' => $examens]);
     }
 
     // Médecin : formulaire et ordonnances déjà créées pour cet examen
