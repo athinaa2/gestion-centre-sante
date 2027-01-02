@@ -2,25 +2,6 @@
 
 @section('title', 'Nos médecins')
 
-@php
-    // Données factices : à remplacer plus tard par les données de la base (doctors + specialties).
-    $specialties = [
-        'cross-sectional' => 'Imagerie par coupes (IRM, scanner)',
-        'ultrasound' => 'Échographie',
-        'women' => 'Imagerie de la femme',
-        'interventional' => 'Radiologie interventionnelle',
-        'standard' => 'Radiologie standard et osseuse',
-        'dental' => 'Imagerie dentaire',
-    ];
-    $doctors = [
-        ['name' => '[Nom Prénom]', 'specialty' => 'cross-sectional'],
-        ['name' => '[Nom Prénom]', 'specialty' => 'ultrasound'],
-        ['name' => '[Nom Prénom]', 'specialty' => 'women'],
-        ['name' => '[Nom Prénom]', 'specialty' => 'interventional'],
-        ['name' => '[Nom Prénom]', 'specialty' => 'standard'],
-        ['name' => '[Nom Prénom]', 'specialty' => 'dental'],
-    ];
-@endphp
 
 @section('hero')
     @include('partials.page-hero', [
@@ -33,6 +14,8 @@
 @section('content')
     <section class="section" aria-label="Liste des médecins">
         <div class="container" data-doctors-filter>
+            <p><a class="btn btn--outline btn--sm" href="{{ route('exams') }}">Voir les examens proposés</a></p>
+
             <div class="filters" role="group" aria-label="Filtrer par spécialité">
                 <button class="pill pill--button" type="button" data-filter="all" aria-pressed="true">Toutes</button>
                 @foreach ($specialties as $key => $label)
@@ -44,11 +27,17 @@
 
             <ul class="grid grid--3" data-doctors-list>
                 @foreach ($doctors as $doctor)
-                    <li class="card doctor-card" data-specialty="{{ $doctor['specialty'] }}">
+                    <li class="card doctor-card" data-specialty="{{ $doctor->specialty_id }}">
                         <span class="avatar"><x-icon name="user" /></span>
-                        <h2 class="doctor-card__name">Dr. {{ $doctor['name'] }}</h2>
-                        <p><span class="tag">{{ $specialties[$doctor['specialty']] }}</span></p>
-                        <p class="muted">Disponible : lun. – sam. (consultation en lecture seule)</p>
+                        <h2 class="doctor-card__name">Dr. {{ $doctor->name }}</h2>
+                        <p><span class="tag">{{ $doctor->specialty->name }}</span></p>
+                        <p class="muted">
+                            @if ($doctor->availabilities->isEmpty())
+                                Horaires non renseignés
+                            @else
+                                Disponible : {{ $doctor->availabilities->pluck('weekday')->unique()->sort()->map(fn ($day) => [1 => 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'][$day])->join(', ') }}
+                            @endif
+                        </p>
                     </li>
                 @endforeach
             </ul>

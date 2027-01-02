@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('web')->group(base_path('routes/admin_catalogue.php'));
             Route::middleware('web')->group(base_path('routes/public.php'));
             Route::middleware('web')->group(base_path('routes/admin_users.php'));
+            Route::middleware('web')->group(base_path('routes/doctor.php'));
+            Route::middleware('web')->group(base_path('routes/appointments.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
