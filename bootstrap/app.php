@@ -27,6 +27,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureAccountIsActive::class);
     })
-    ->withExceptions(function (Exceptions $exceptions) {
-        //
+        ->withExceptions(function (Exceptions $exceptions) {
+        // Journalise les accès refusés (403), puis laisse Laravel afficher la page d'erreur.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, \Illuminate\Http\Request $request) {
+            if ($e->getStatusCode() === 403) {
+                try {
+                    $route = $request->route()?->getName();
+
+                    \App\Models\AuditLog::record('access_denied', 'failure', null, $route ? mb_substr($route, 0, 60) : null);
+                } catch (\Throwable $erreur) {
+                    report($erreur); // un journal en panne ne doit pas casser la page 403
+                }
+            }
+
+            return null;
+        });
     })->create();
