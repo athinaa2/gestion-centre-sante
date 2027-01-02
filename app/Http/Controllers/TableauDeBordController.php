@@ -48,6 +48,7 @@ class TableauDeBordController extends Controller
             'comptesRendus' => DB::table('reports as r')->join('appointments as a', 'a.id', '=', 'r.appointment_id')
                 ->where('a.patient_id', $id)->where('r.status', 'validated')->distinct()->count('r.appointment_id'),
             'prochain' => $prochain,
+            'nonLues' => DB::table('notifications')->where('user_id', auth()->id())->whereNull('read_at')->count(),
             'notifications' => DB::table('notifications')->where('user_id', auth()->id())
                 ->orderByDesc('created_at')->limit(3)->get(),
         ])->header('Cache-Control', 'no-store');

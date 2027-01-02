@@ -29,6 +29,9 @@
             $profile['subtitle'] = 'Médecin';
         }
     }
+    if ($role === 'doctor' && auth()->check()) {
+        $unreadCount = \Illuminate\Support\Facades\DB::table('notifications')->where('user_id', auth()->id())->whereNull('read_at')->count();
+    }
     $unreadCount = $unreadCount ?? ($role === 'technician' ? 2 : 3);
 @endphp
 <!DOCTYPE html>
@@ -41,6 +44,9 @@
     <link rel="preload" href="{{ asset('fonts/Outfit-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/Heading-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($role === 'doctor')
+        @include('f4.style-medecin')
+    @endif
 </head>
 <body class="app-body app-body--{{ $nav }}">
     <a class="skip-link" href="#main">Aller au contenu</a>

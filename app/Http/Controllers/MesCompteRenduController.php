@@ -20,13 +20,26 @@ class MesCompteRenduController extends Controller
             ->whereIn('d.id', $rapports->pluck('doctor_id')->merge($ordonnances->pluck('doctor_id')))
             ->select('d.id', 'u.last_name', 'u.first_name')->get()->keyBy('id');
 
+        // Dossier en lecture seule : informations déclarées (chiffrées) et poids relevés
+        $dossier = DB::table('medical_records')->where('patient_id', $patientId)->first();
+        $infos = [];
+        foreach (['medical_history', 'allergies', 'current_treatments', 'contraindications'] as $champ) {
+            $infos[$champ] = $this->lisible($dossier->$champ ?? null);
+        }
+        $poids = DB::table('vitals')->where('patient_id', $patientId)->whereNotNull('weight_kg')
+            ->orderByDesc('measured_at')->limit(6)->get(['measured_at', 'weight_kg'])->reverse()->values();
+
         DB::table('audit_logs')->insert([
             'user_id' => auth()->id(), 'action' => 'record_view', 'resource_type' => 'patient',
             'resource_id' => $patientId, 'ip_address' => $request->ip(), 'status' => 'success',
         ]);
 
         return response()
-            ->view('mes_comptes_rendus.index', ['rapports' => $rapports, 'ordonnances' => $ordonnances, 'medecins' => $medecins])
+            ->view('mes_comptes_rendus.index', [
+                'rapports' => $rapports, 'ordonnances' => $ordonnances, 'medecins' => $medecins,
+                'infos' => $infos, 'poids' => $poids,
+                'nonLues' => DB::table('notifications')->where('user_id', auth()->id())->whereNull('read_at')->count(),
+            ])
             ->header('Cache-Control', 'no-store');
     }
 
@@ -58,6 +71,19 @@ class MesCompteRenduController extends Controller
                     ->orderBy('doc.id')->select('doc.id', 'doc.original_name')->get(),
             ])
             ->header('Cache-Control', 'no-store'); // pas de copie en cache d'une page médicale
+    }
+
+    private function lisible(?string $valeur): ?string
+    {
+        if (blank($valeur)) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($valeur);
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            return $valeur;
+        }
     }
 
     // Dernière version VALIDÉE de chaque examen du patient connecté (jamais un brouillon)

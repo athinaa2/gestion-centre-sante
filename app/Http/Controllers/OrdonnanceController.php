@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\DB;
 
 class OrdonnanceController extends Controller
 {
+    // Page « Ordonnances » du menu : on ouvre le patient le plus récent
+    public function index()
+    {
+        $dernier = $this->examens()->first();
+
+        return $dernier
+            ? redirect()->route('ordonnances.create', $dernier->id)
+            : redirect()->route('comptes-rendus.index')->with('status', 'Aucun examen : aucune ordonnance à rédiger pour le moment.');
+    }
+
     // Médecin : formulaire et ordonnances déjà créées pour cet examen
     public function create(Request $request, int $appointment)
     {
@@ -17,7 +27,11 @@ class OrdonnanceController extends Controller
         );
         $this->journal($request, 'record_view', $examen->patient_id);
 
-        return view('ordonnances.create', ['examen' => $examen, 'ordonnances' => $ordonnances]);
+        // Liste déroulante : un choix par patient (son examen le plus récent), plus l'examen affiché
+        $patients = $this->examens()->unique('patient_id')
+            ->map(fn ($e) => $e->patient_id === $examen->patient_id ? (object) array_merge((array) $e, ['id' => $examen->id]) : $e);
+
+        return view('ordonnances.create', ['examen' => $examen, 'ordonnances' => $ordonnances, 'patients' => $patients]);
     }
 
     public function store(Request $request, int $appointment)
@@ -68,6 +82,22 @@ class OrdonnanceController extends Controller
         return response()
             ->view('ordonnances.mine', ['ordonnances' => $ordonnances])
             ->header('Cache-Control', 'no-store');
+    }
+
+    // Examens de CE médecin (RG8)
+    private function examens()
+    {
+        abort_unless(auth()->user()->role === 'doctor', 403);
+
+        return DB::table('appointments as a')
+            ->join('doctors as d', 'd.id', '=', 'a.doctor_id')
+            ->join('patients as p', 'p.id', '=', 'a.patient_id')
+            ->join('users as u', 'u.id', '=', 'p.user_id')
+            ->where('d.user_id', auth()->id())
+            ->whereIn('a.status', ['confirmed', 'completed'])
+            ->orderByDesc('a.starts_at')
+            ->select('a.id', 'a.patient_id', 'u.first_name', 'u.last_name')
+            ->get();
     }
 
     // Un médecin n'accède qu'à SES examens

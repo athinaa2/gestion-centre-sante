@@ -96,7 +96,9 @@ class PdfController extends Controller
             'resource_id' => $patientId, 'ip_address' => $request->ip(), 'status' => 'success',
         ]);
 
-        $reponse = Pdf::loadView($vue, $donnees)->setPaper('a4')->download($fichier);
+        // « Générer le PDF » l'ouvre dans le navigateur, « Télécharger » l'enregistre : même document
+        $pdf = Pdf::loadView($vue, $donnees)->setPaper('a4');
+        $reponse = $request->boolean('apercu') ? $pdf->stream($fichier) : $pdf->download($fichier);
         $reponse->headers->set('Cache-Control', 'no-store, private');
 
         return $reponse;

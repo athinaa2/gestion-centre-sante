@@ -2,7 +2,7 @@
 @php
     $notificationsUrl = Route::has('notifications.index') ? route('notifications.index') : '#';
     $profileUrl = Route::has('account.profile') ? route('account.profile') : '#';
-    $today = ucfirst(now()->locale('fr')->isoFormat('ddd D MMM YYYY'));
+    $today = ucfirst(now()->locale('fr')->isoFormat($role === 'doctor' ? 'D MMM YYYY' : 'ddd D MMM YYYY'));
 @endphp
 <header class="topbar">
     {{-- Le patient a son burger dans sa barre de navigation (topnav-patient) --}}
