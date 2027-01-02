@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\HistoryFilterRequest;
 use App\Http\Requests\Patient\AppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Doctor;
@@ -20,15 +21,18 @@ class AppointmentController extends Controller
 {
     public function __construct(private BookingService $booking) {}
 
-    public function index(Request $request)
+    public function index(HistoryFilterRequest $request)
     {
         $status = $request->query('status');
 
         return view('patient.appointments.index', [
             'appointments' => $this->patient()->appointments()->with(['examType', 'doctor.user'])
                 ->when(array_key_exists((string) $status, Appointment::STATUSES), fn ($q) => $q->where('status', $status))
-                ->orderByDesc('starts_at')->paginate(10)->withQueryString(),
+                ->filtered($request->validated())->orderByDesc('starts_at')->paginate(10)->withQueryString(),
             'status' => $status,
+            'filters' => $request->validated(),
+            'exams' => ExamType::orderBy('name')->get(),
+            'doctors' => Doctor::with('user')->get()->sortBy('name'),
             'hours' => BookingService::setting('cancellation_hours', 24),
         ]);
     }

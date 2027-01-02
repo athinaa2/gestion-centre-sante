@@ -13,6 +13,16 @@ class Appointment extends Model
         'refused' => 'Refusé', 'cancelled' => 'Annulé', 'completed' => 'Terminé',
     ];
 
+    // F2.8 : filtres de l'historique (médecin, examen, période).
+    public function scopeFiltered($query, array $filters)
+    {
+        return $query
+            ->when($filters['doctor_id'] ?? null, fn ($q, $id) => $q->where('doctor_id', $id))
+            ->when($filters['exam_type_id'] ?? null, fn ($q, $id) => $q->where('exam_type_id', $id))
+            ->when($filters['from'] ?? null, fn ($q, $date) => $q->whereDate('starts_at', '>=', $date))
+            ->when($filters['to'] ?? null, fn ($q, $date) => $q->whereDate('starts_at', '<=', $date));
+    }
+
     // RG5 : annulation jusqu'à $hours heures avant l'examen.
     public function isCancellable(int $hours): bool
     {
