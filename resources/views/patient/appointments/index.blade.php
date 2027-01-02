@@ -13,6 +13,8 @@
         @endforeach
     </nav>
 
+    @include('partials.history-filters', ['action' => route('patient.appointments.index')])
+
     @error('appointment')
         <p class="field-error" role="alert">{{ $message }}</p>
     @enderror

@@ -4,23 +4,26 @@ namespace App\Http\Controllers\Doctor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Doctor\DecisionRequest;
+use App\Http\Requests\HistoryFilterRequest;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\ExamType;
 use App\Services\BookingService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class RequestController extends Controller
 {
-    public function index(Request $request)
+    public function index(HistoryFilterRequest $request)
     {
         $status = $request->query('status', 'pending');
 
         return view('doctor.requests', [
             'appointments' => $this->doctor()->appointments()->with(['examType', 'patient.user'])
                 ->when(array_key_exists((string) $status, Appointment::STATUSES), fn ($q) => $q->where('status', $status))
-                ->orderBy('starts_at')->paginate(10)->withQueryString(),
+                ->filtered($request->safe()->except('doctor_id'))->orderBy('starts_at')->paginate(10)->withQueryString(),
             'status' => $status,
+            'filters' => $request->validated(),
+            'exams' => ExamType::orderBy('name')->get(),
         ]);
     }
 

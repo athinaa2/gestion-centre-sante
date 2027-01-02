@@ -13,9 +13,7 @@
         @endforeach
     </nav>
 
-    @if ($errors->any())
-        <p class="field-error" role="alert">{{ $errors->first() }}</p>
-    @endif
+    @include('partials.history-filters', ['action' => route('doctor.requests')])
 
     @forelse ($appointments as $appointment)
         <article class="card">
